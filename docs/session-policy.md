@@ -1,4 +1,9 @@
-# Session lifetime policy (candidate; runtime gate blocked)
+# Session lifetime policy — 0.2.1 configuration hardening
+
+**Release scope: configuration hardening only. A configured 2h TTL is not an
+immutable deadline from initial full authentication.** The independent twelve-hour
+application-session deadline must be enforced by each relying party. Publishing
+this installer release does not update any running service.
 
 ## Two mandatory, independent requirements
 
@@ -11,7 +16,7 @@
    An app session created at 08:00 must expire at 20:00. Another application
    has its own independent start time and deadline.
 
-These are requirements, **not an end-to-end guarantee made by this candidate**.
+These are requirements, **not an end-to-end guarantee made by version 0.2.1**.
 An application may start a new session through a fresh OIDC authorization flow
 and reuse a still-valid IdP session. Expiring an application session does not
 necessarily mean prompting for credentials. Expiring the IdP session does not
@@ -29,9 +34,9 @@ available. The same settings apply to one-factor and two-factor clients.
 
 **Setting `expiration: 2h` alone is not proof of an absolute two-hour lifetime.**
 
-## Versioned runtime inspection: blocker
+## Versioned runtime inspection: absolute-lifetime limitation
 
-This candidate retains Authelia **4.39.28**, not an unreviewed image upgrade.
+Version 0.2.1 retains Authelia **4.39.28**, not an unreviewed image upgrade.
 Source inspection found a material obstacle to treating the configuration as
 an absolute lifetime guarantee:
 
@@ -53,7 +58,8 @@ an absolute lifetime guarantee:
   supports explicitly disabling passkey login without disabling WebAuthn 2FA.
 
 Consequently this is **configuration hardening only**, not a completed strict
-session implementation. Do not release it as satisfying requirement 1. A
+session implementation. It can be released with this limited scope, but must not
+be represented as satisfying requirement 1. A
 supported runtime with a verified immutable authentication deadline, or a
 separately reviewed runtime change, is needed. Neither switching session stores
 nor reducing token TTLs proves this property. No custom runtime image, proxy,
@@ -73,10 +79,11 @@ Before an approved rollout:
    replaying answers, then `./install.sh --config /secure/authelia.json --render-only`.
    Inspect the generated configuration. Do not assume changing an input file
    has updated a running service.
-4. **Resolve and qualify the runtime blocker above before claiming strict policy
-   compliance or approving deployment for that purpose.** A later authorized
-   configuration rollout changes the pod template; this installer's in-memory
-   sessions are lost on pod restart, but application sessions are not.
+4. An explicitly authorized rollout may apply this configuration hardening
+   independently of absolute-lifetime qualification. It changes the pod template;
+   this installer's in-memory sessions are lost on pod restart, but application
+   sessions are not. **Resolve and qualify the runtime limitation above before
+   claiming strict policy compliance.**
 
 The interactive configurator also validates existing files before prompting;
 edit a rejected old private file deliberately rather than expecting a blank
@@ -93,7 +100,7 @@ Authelia session settings, access-token TTLs and ID-token TTLs **cannot enforce
 an application's independent session lifetime**. This repository does not
 configure applications, and does not claim that they already satisfy this rule.
 
-## Acceptance gates still required
+## Acceptance criteria for a future strict-lifetime guarantee
 
 Local tests verify defaults, rejection, non-mutating migration failure, example
 consistency and rendering. They do not execute Authelia's session clock.
@@ -114,4 +121,6 @@ independent relying party to check:
 
 Shortened-duration QA is useful, but does not replace the requested two-hour
 and twelve-hour end-to-end boundary tests. None of these live tests were run
-for this candidate. No managed target was accessed or changed.
+for 0.2.1. They remain necessary for a strict-lifetime guarantee, not a blockade
+on releasing the documented configuration hardening. No managed target was
+accessed or changed.

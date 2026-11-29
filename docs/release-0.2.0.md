@@ -1,8 +1,9 @@
-# Authelia installer 0.2.0 release preparation
+# Authelia installer 0.2.0 maintenance release
 
-This is an installer release candidate, not an Authelia upstream release and not
-an automatically published tag. The current published installer line is 0.1.3;
-0.2.0 adds the repository-owned maintenance interface. The lab-only warning remains.
+Installer [0.2.0 was published on 2026-11-23](https://github.com/Tuxbull-Open-Source/kube.authelia_setup/releases/tag/0.2.0).
+It adds the repository-owned maintenance interface; it is not an Authelia upstream
+release or evidence of a running-service upgrade. The lab-only warning remains.
+These historical notes describe 0.2.0, not the 0.2.1 session-policy hardening.
 
 ## Changes
 
@@ -53,12 +54,11 @@ still needs application acceptance: schema/encryption, intended public health,
 real directory login and OIDC consumers. Preserve directory-owned MFA rather than
 introducing another enrollment during an unrelated maintenance change.
 
-## Release gates
+## Historical release qualification
 
-Before marking the PR ready, qualify a real old-to-new patch transition and recovery
-of encrypted synthetic data and matching keys through the final native CLI. Include
-a failed-workload recovery case; empty-database startup is insufficient. Keep private
-logs/credentials outside Git, report scope/limitations, verify cleanup, and read back
-all hosted CI results for the exact PR head. Published release/tag creation requires
-its own approval; merging the feature is not evidence that a running instance was
-upgraded.
+The [native qualification record](qa-maintenance.md) documents the real old-to-new
+patch transition and failed-workload recovery of encrypted fixture data, matching
+keys and the original image. Local contracts and hosted CI are distinct from that
+live qualification. Publication does not imply production deployment or qualify
+later session-policy changes. Future releases still require exact-head CI review
+and explicit publication approval; merging alone is not a running-service upgrade.
