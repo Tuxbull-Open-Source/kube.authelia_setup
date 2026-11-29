@@ -70,7 +70,7 @@ Omitting `require_pkce` means **true**, with S256 enforced per client. Only for 
 
 Session/storage keys and OIDC HMAC/RSA signing keys are generated once into a Kubernetes Secret and preserved on reruns. Signing keys are mounted in a separate Secret-backed config, never placed in rendered artifacts or ConfigMaps. There is no automatic key rotation. Preserve the Secret with its matching PVC.
 
-`cookie_domain` defaults to `app.example.com`, with 2h idle / 12h absolute lifetime and remember-me disabled. Use a distinct `cookie_name` for independent instances sharing a domain. The portal must be inside that cookie domain. OIDC callbacks can belong to other domains; application sessions have their own expiry and logout behavior.
+`cookie_domain` defaults to `app.example.com`. This candidate caps configured SSO expiration at **2h**, disables remember-me and explicitly disables passkey first-factor login. **This is not yet a verified absolute lifetime guarantee:** versioned runtime inspection identified session-save/regeneration behavior that blocks that claim. Both the absolute two-hour SSO requirement and the independent absolute twelve-hour application-session requirement remain mandatory; see [session policy, migration and release blockers](docs/session-policy.md). Saved `session_max: "12h"` configs now fail clearly and require explicit editing, not silent clamping. Application deadlines must be enforced by each relying party; token TTLs do not control application sessions. Use a distinct `cookie_name` for independent instances sharing a domain; the portal must be inside that cookie domain.
 
 ## LDAP and SMTP CA trust
 

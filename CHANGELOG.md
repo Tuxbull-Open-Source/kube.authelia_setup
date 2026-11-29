@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased session-policy guardrails (not runtime-qualified)
+
+- Cap configured SSO expiration at two hours for all factor policies; reject old
+  longer values with explicit migration instructions and no silent rewriting.
+- Keep remember-me disabled and explicitly disable passkey first-factor login.
+- Document the independent mandatory twelve-hour relying-party session deadline;
+  OIDC token TTLs cannot enforce an application's session lifetime.
+- **Blocked:** inspection of Authelia 4.39.28 session save/regeneration semantics
+  prevents claiming an absolute two-hour lifetime from configuration alone.
+  See [runtime findings and acceptance gates](docs/session-policy.md).
+  This is prepared hardening, not a new released installer version or completed
+  strict-lifetime implementation. No target deployment or live expiry QA occurred.
+
 ## [0.2.0] - Unreleased
 
 ### Maintenance candidate

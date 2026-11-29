@@ -27,7 +27,7 @@ callbacks = {
 c.update(
     protected_domain="",
     session_idle="2h",
-    session_max="12h",
+    session_max="2h",
     cookie_name="qa_native_session",
     oidc_policies={
         "staff": {"group": "authelia-users", "policy": "one_factor"},

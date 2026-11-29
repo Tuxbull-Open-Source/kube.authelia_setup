@@ -126,7 +126,7 @@ PASS browser enrollment completed without JS errors
 
 SMTP verification included actual receipt, emailed-code verification and TOTP registration—not only a TCP connection or startup check. A real authenticated screenshot was captured and visually checked: Authelia's One-Time Password panel displayed a green check and “Authenticated”. Screenshots and raw private browser/API data are intentionally not published.
 
-Session tests used 30s inactivity / 2m maximum for a bounded test. The production defaults are separately renderer-tested at 2h/12h, not an actual twelve-hour endurance run. The idle test leaves the portal inactive because portal polling itself can refresh activity.
+Historical session tests used 30s inactivity / 2m configured expiration for a bounded test. The old defaults were renderer-tested at 2h/12h, not an actual twelve-hour endurance run. These results do not qualify the new two-hour absolute SSO requirement: see [the session-policy runtime blocker](session-policy.md). The idle test leaves the portal inactive because portal polling itself can refresh activity.
 
 ## Issues found and corrected
 
