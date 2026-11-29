@@ -10,7 +10,7 @@
   "cookie_domain": "app.example.com",
   "cookie_name": "authelia_sso_session",
   "session_idle": "2h",
-  "session_max": "12h",
+  "session_max": "2h",
   "image": "authelia/authelia:4.39.28",
   "storage_size": "1Gi",
   "ldap_address": "ldaps://idm01.sun.example.com:636",

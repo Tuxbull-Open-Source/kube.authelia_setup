@@ -6,9 +6,9 @@
 > platform. Upgrading a customized installation requires Kubernetes and Authelia
 > experience and willingness to understand the underlying system.
 
-**Installer candidate: 0.2.0 (unreleased).** Installer versions are independent of
+**Installer version: 0.2.1.** Installer versions are independent of
 Authelia image versions. Updating the checkout alone does not upgrade the service.
-See the [changelog](CHANGELOG.md), [0.2.0 release handoff](docs/release-0.2.0.md)
+See the [changelog](CHANGELOG.md), [0.2.0 maintenance release notes](docs/release-0.2.0.md)
 and the [native qualification](docs/qa-maintenance.md).
 
 Set up **native single sign-on for web applications** with Authelia on Kubernetes/k3s. Applications supporting OpenID Connect redirect users to a central login portal, authenticate against your LDAP directory, and receive an authorization code at their registered callback. LDAP groups control which clients users may access; two-factor authentication is the recommended default.
@@ -70,7 +70,7 @@ Omitting `require_pkce` means **true**, with S256 enforced per client. Only for 
 
 Session/storage keys and OIDC HMAC/RSA signing keys are generated once into a Kubernetes Secret and preserved on reruns. Signing keys are mounted in a separate Secret-backed config, never placed in rendered artifacts or ConfigMaps. There is no automatic key rotation. Preserve the Secret with its matching PVC.
 
-`cookie_domain` defaults to `app.example.com`, with 2h idle / 12h absolute lifetime and remember-me disabled. Use a distinct `cookie_name` for independent instances sharing a domain. The portal must be inside that cookie domain. OIDC callbacks can belong to other domains; application sessions have their own expiry and logout behavior.
+`cookie_domain` defaults to `app.example.com`. Version 0.2.1 caps configured SSO expiration at **2h**, disables remember-me and explicitly disables passkey first-factor login. **This release provides configuration hardening only: a configured 2h TTL is not an immutable deadline from initial full authentication.** Versioned runtime inspection identified session-save/regeneration behavior that can move expiry. WebAuthn second-factor authentication remains available. Both the absolute two-hour SSO requirement and the independent absolute twelve-hour application-session requirement remain mandatory; see [session policy, migration and runtime limitations](docs/session-policy.md). Saved `session_max: "12h"` configs now fail clearly and require explicit editing, not silent clamping. Application deadlines must be enforced by each relying party; token TTLs do not control application sessions. Use a distinct `cookie_name` for independent instances sharing a domain; the portal must be inside that cookie domain.
 
 ## LDAP and SMTP CA trust
 

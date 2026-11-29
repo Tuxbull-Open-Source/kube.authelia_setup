@@ -1,8 +1,25 @@
 # Changelog
 
-## [0.2.0] - Unreleased
+## [0.2.1] - 2026-11-29
 
-### Maintenance candidate
+### Session-policy configuration hardening
+
+- Cap configured SSO expiration at two hours for all factor policies; reject old
+  longer values with explicit migration instructions and no silent rewriting.
+- Keep remember-me disabled and explicitly disable passkey first-factor login;
+  retain WebAuthn second-factor authentication.
+- Document the independent mandatory twelve-hour relying-party session deadline;
+  OIDC token TTLs cannot enforce an application's session lifetime.
+- **Scope: configuration hardening only.** The configured two-hour TTL is not
+  an immutable deadline from initial full authentication. Authelia 4.39.28
+  session save/regeneration can move expiry; this release does not satisfy the
+  absolute two-hour SSO requirement. See [runtime limitations and strict-policy
+  acceptance criteria](docs/session-policy.md). No target deployment or live
+  expiry QA occurred; updating the checkout does not change a running service.
+
+## [0.2.0] - 2026-11-23
+
+### Maintenance
 
 - Add repository-owned, checkout-bound maintenance with explicit version planning,
   supervised patch upgrades and persisted image pins.
@@ -19,12 +36,13 @@
 - Keep private configuration, credentials, rendered data and recovery artifacts
   outside Git; add local/hosted regression checks under multiple umasks.
 
-This is an unreleased development candidate. The [native qualification](docs/qa-maintenance.md)
+Published as [installer 0.2.0](https://github.com/Tuxbull-Open-Source/kube.authelia_setup/releases/tag/0.2.0).
+The [native qualification](docs/qa-maintenance.md)
 records actual 4.39.27 → 4.39.28 upgrade and failed-workload recovery of encrypted
 fixture data, matching keys and the original immutable image. It also records
 Kubernetes default-field and Velero archive-alias fixes found by the live run.
-Current-head CI must still be verified before handoff; no production deployment
-or published release is implied by this entry.
+This historical qualification does not imply production deployment or qualify
+the session-lifetime changes in 0.2.1.
 
 ## [0.1.3] - 2026-11-04
 

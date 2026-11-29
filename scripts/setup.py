@@ -27,7 +27,7 @@ def defaults():
         oidc_clients=[],
         oidc_policies={},
         session_idle="2h",
-        session_max="12h",
+        session_max="2h",
         image="authelia/authelia:4.39.28",
         storage_size="1Gi",
         ldap_address="ldaps://idm01.sun.example.com:636",
@@ -97,6 +97,7 @@ def render(c):
         server=dict(address="tcp://:9091/", disable_healthcheck=True),
         log=dict(level="info"),
         authentication_backend=dict(password_reset=dict(disable=True), ldap=ldap),
+        webauthn=dict(enable_passkey_login=False),
         access_control=dict(
             default_policy="deny",
             rules=[
@@ -387,6 +388,12 @@ def validate(c):
         or not (u.hostname == domain or u.hostname.endswith("." + domain))
     ):
         raise ValueError("cookie domain must contain portal host")
+    if duration(c["session_max"]) > duration("2h"):
+        raise ValueError(
+            "session_max must not exceed 2h; explicitly migrate saved config and answers "
+            "to session_max=2h (or shorter) and session_idle <= session_max; "
+            "see docs/session-policy.md"
+        )
     if duration(c["session_idle"]) > duration(c["session_max"]):
         raise ValueError("idle timeout exceeds absolute maximum")
     if c["policy"] not in ("one_factor", "two_factor"):
