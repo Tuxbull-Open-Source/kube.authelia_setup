@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0] - 2026-12-03
+
+- Named OIDC authorization policies now accept a group without a `policy` field.
+  Members must satisfy `two_factor` by default; nonmembers are denied. Existing
+  explicit `one_factor` and `two_factor` rules keep their behavior.
+- A nonblank group is still required. Invalid policy values (including null)
+  and unknown fields are rejected, not replaced with defaults. Forward-auth
+  and session lifetime settings are unchanged.
+
 ## [0.2.1] - 2026-11-29
 
 ### Session-policy configuration hardening

@@ -6,9 +6,9 @@
 > platform. Upgrading a customized installation requires Kubernetes and Authelia
 > experience and willingness to understand the underlying system.
 
-**Installer version: 0.2.1.** Installer versions are independent of
+**Installer version: 0.3.0.** Installer versions are independent of
 Authelia image versions. Updating the checkout alone does not upgrade the service.
-See the [changelog](CHANGELOG.md), [0.2.0 maintenance release notes](docs/release-0.2.0.md)
+See the [0.3.0 changelog](CHANGELOG.md#030---2026-12-03), [0.2.0 maintenance release notes](docs/release-0.2.0.md)
 and the [native qualification](docs/qa-maintenance.md).
 
 Set up **native single sign-on for web applications** with Authelia on Kubernetes/k3s. Applications supporting OpenID Connect redirect users to a central login portal, authenticate against your LDAP directory, and receive an authorization code at their registered callback. LDAP groups control which clients users may access; two-factor authentication is the recommended default.
@@ -64,7 +64,7 @@ Configure each application with:
 - Callback: the exact registered HTTPS URI; wildcards, fragments and embedded credentials are rejected.
 - Scopes: `openid profile email groups`; use the userinfo endpoint for identity/group claims.
 
-`oidc_policies` maps arbitrary names to an explicit LDAP `group` and `policy` (`two_factor`, or explicitly `one_factor`). The renderer creates a default-deny OIDC policy with a group-restricted rule. Each client must reference one of these policies. These are independent of forward-auth access-control rules. Leave `protected_domain` empty for OIDC-only operation; the gateway then denies all requests.
+`oidc_policies` maps arbitrary names to a required LDAP `group` and an optional `policy`. Omitting `policy` requires `two_factor`; an explicit `one_factor` stays one-factor. Invalid values and unknown fields are rejected. The renderer creates a default-deny OIDC policy with a group-restricted rule. Each client must reference one of these policies. These are independent of forward-auth access-control rules. Leave `protected_domain` empty for OIDC-only operation; the gateway then denies all requests.
 
 Omitting `require_pkce` means **true**, with S256 enforced per client. Only for an application proven not to support PKCE, explicitly set `require_pkce: false` on that client. This disables its challenge requirement and is a security downgrade; it does not enable plain PKCE or weaken other clients. Prefer fixing the application's PKCE support. `one_factor` is likewise an explicit MFA opt-down.
 
