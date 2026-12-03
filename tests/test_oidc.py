@@ -1,4 +1,5 @@
 import base64
+import copy
 import json
 import sys
 import unittest
@@ -28,6 +29,46 @@ def config():
 
 
 class OIDCTests(unittest.TestCase):
+    def test_default_and_explicit_rules_do_not_rewrite_input(self):
+        c = config()
+        c["oidc_policies"].update(
+            implicit={"group": "operators"}, explicit={"group": "operators", "policy": "two_factor"}
+        )
+        original = copy.deepcopy(c)
+        setup.validate(c)
+        docs = setup.render(c)
+        self.assertEqual(c, original)
+        cm = next(d for d in docs if d["kind"] == "ConfigMap")
+        rules = json.loads(cm["data"]["configuration.yml"])["identity_providers"]["oidc"][
+            "authorization_policies"
+        ]
+        self.assertEqual(rules["explicit"], rules["implicit"])
+        self.assertEqual(rules["explicit"]["rules"][0]["policy"], "two_factor")
+
+    def test_malformed_named_rules_fail_closed(self):
+        c = config()
+        for rule in (
+            None,
+            [],
+            {},
+            {"policy": "two_factor"},
+            {"group": None},
+            {"group": ""},
+            {"group": "   "},
+            {"group": "sysadmins", "polciy": "one_factor"},
+            *(
+                {"group": "sysadmins", "policy": value}
+                for value in (None, "", False, 0, [], {}, "deny")
+            ),
+        ):
+            c["oidc_policies"]["staff"] = rule
+            for operation in (setup.validate, setup.render):
+                with (
+                    self.subTest(rule=rule, operation=operation.__name__),
+                    self.assertRaises(ValueError),
+                ):
+                    operation(c)
+
     def test_native_oidc_without_forward_auth(self):
         c = config()
         setup.validate(c)

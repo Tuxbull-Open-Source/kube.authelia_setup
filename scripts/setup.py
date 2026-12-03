@@ -155,7 +155,7 @@ def render(c):
                         default_policy="deny",
                         rules=[
                             dict(
-                                policy=policy["policy"],
+                                policy=oidc_rule_policy(policy),
                                 subject=[["group:" + policy["group"]]],
                             )
                         ],
@@ -433,20 +433,25 @@ def validate(c):
         raise ValueError("pin the image version")
 
 
+def oidc_rule_policy(rule):
+    if not isinstance(rule, dict) or set(rule) - {"group", "policy"}:
+        raise ValueError("OIDC rule must be an object with only group and optional policy")
+    group = rule.get("group")
+    if not isinstance(group, str) or not group.strip():
+        raise ValueError("OIDC rule requires a nonblank group")
+    policy = rule.get("policy", "two_factor")
+    if policy not in ("one_factor", "two_factor"):
+        raise ValueError("OIDC policy must be one_factor or two_factor")
+    return policy
+
+
 def validate_oidc(c):
     for name, policy in c["oidc_policies"].items():
         if name in ("one_factor", "two_factor", "deny") or not re.fullmatch(
             r"[a-zA-Z0-9_-]+", name
         ):
             raise ValueError("invalid OIDC policy name")
-        if not isinstance(policy, dict) or set(policy) != {"group", "policy"}:
-            raise ValueError("OIDC policy requires group and policy")
-        if (
-            not isinstance(policy["group"], str)
-            or not policy["group"]
-            or policy["policy"] not in ("one_factor", "two_factor")
-        ):
-            raise ValueError("invalid OIDC group or policy")
+        oidc_rule_policy(policy)
     seen = set()
     for client in c["oidc_clients"]:
         if not isinstance(client, dict) or set(client) - {

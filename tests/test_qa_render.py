@@ -27,6 +27,7 @@ class QARenderTests(unittest.TestCase):
                 ca_mode="system",
                 smtp_ca_mode="system",
             )
+            answers["oidc_policies"] = {"staff": {"group": "sysadmins"}}
             src, cfg = run / "answers.json", run / "instance.json"
             src.touch(mode=0o600)
             src.write_text(json.dumps(answers))
@@ -58,7 +59,16 @@ class QARenderTests(unittest.TestCase):
                 if d["kind"] != "Namespace":
                     self.assertEqual(d["metadata"]["namespace"], answers["namespace"])
             cm = next(d for d in docs if d["metadata"]["name"] == "authelia-config")
-            notifier = json.loads(cm["data"]["configuration.yml"])["notifier"]
+            conf = json.loads(cm["data"]["configuration.yml"])
+            self.assertEqual(json.loads(cfg.read_text())["oidc_policies"], answers["oidc_policies"])
+            self.assertEqual(
+                conf["identity_providers"]["oidc"]["authorization_policies"]["staff"],
+                {
+                    "default_policy": "deny",
+                    "rules": [{"policy": "two_factor", "subject": [["group:sysadmins"]]}],
+                },
+            )
+            notifier = conf["notifier"]
             self.assertIn("smtp", notifier)
             self.assertNotIn("filesystem", notifier)
             smtp = notifier["smtp"]
